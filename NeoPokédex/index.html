@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="Pt-BR">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Web Pokédex</title>
     <link rel="stylesheet" href="style.css" />
   </head>
+
   <body>
     <header>
       <h1>Pokédex</h1>
@@ -14,21 +15,31 @@
         Pokémon.
       </p>
     </header>
+
     <main>
       <section class="pesquisa">
-        <input type="text" id="Busca" placeholder="Buscar Pokémon..." />
+        <input type="text" id="busca" placeholder="Buscar Pokémon..." />
         <button>Pesquisar</button>
       </section>
-      <section class="catálogo">
+
+      <section class="catalogo">
         <h2>Catálogo de Pokémon</h2>
-        <div id="Lista-pokemon">
-          <!-- Aqui será inserida a lista de Pokémon dinamicamente -->
-        </div>
+        <div id="lista-pokemon"></div>
       </section>
     </main>
+
+    <div id="modal-pokemon" class="modal">
+      <div class="modal-conteudo">
+        <button id="fechar-modal" class="fechar-modal">X</button>
+
+        <div id="detalhes-pokemon"></div>
+      </div>
+    </div>
+
     <footer>
       <p>Projeto desenvolvido para fins educacionais.</p>
     </footer>
+
     <script src="script.js"></script>
   </body>
 </html>
