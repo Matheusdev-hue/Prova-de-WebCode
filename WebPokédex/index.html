@@ -3,26 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web Pokédex</title>
+    <title>WebPokédex</title>
     <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
     <header>
-      <h1>Web Pokédex</h1>
+      <h1>WebPokédex</h1>
       <p>
-        Bem-vindo à Web Pokédex! Aqui você pode explorar informações sobre todos
-        os Pokémon.
+        Bem-vindo à WebPokédex! Aqui você pode explorar informações sobre todos os
+        Pokémon.
       </p>
     </header>
 
+    <nav>
+      <a href="#pesquisa">Pesquisar</a>
+      <a href="#catalogo">Catálogo</a>
+    </nav>
+
     <main>
-      <section class="pesquisa">
+      <section class="pesquisa" id="pesquisa">
         <input type="text" id="busca" placeholder="Buscar Pokémon..." />
-        <button>Pesquisar</button>
+        <button type="button">Pesquisar</button>
       </section>
 
-      <section class="catalogo">
+      <section class="catalogo" id="catalogo">
         <h2>Catálogo de Pokémon</h2>
         <div id="lista-pokemon"></div>
       </section>
@@ -30,7 +35,7 @@
 
     <div id="modal-pokemon" class="modal">
       <div class="modal-conteudo">
-        <button id="fechar-modal" class="fechar-modal">X</button>
+        <button type="button" id="fechar-modal" class="fechar-modal">X</button>
 
         <div id="detalhes-pokemon"></div>
       </div>

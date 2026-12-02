@@ -1,62 +1,70 @@
 let pokemonCarregados = [];
 
 async function carregarPokemon() {
-  const resposta = await fetch("https://pokeapi.co/api/v2/pokemon?limit=151");
+  const catalogo = document.getElementById("lista-pokemon");
 
-  const dados = await resposta.json();
+  catalogo.textContent = "Carregando Pokémon...";
 
-  const detalhes = await Promise.all(
-    dados.results.map(async (pokemon) => {
+  try {
+    const resposta = await fetch("https://pokeapi.co/api/v2/pokemon?limit=151");
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao acessar a API");
+    }
+
+    const dados = await resposta.json();
+
+    for (const pokemon of dados.results) {
       const respostaPokemon = await fetch(pokemon.url);
 
-      return await respostaPokemon.json();
-    }),
-  );
+      if (!respostaPokemon.ok) {
+        throw new Error("Erro ao carregar Pokémon");
+      }
 
-  pokemonCarregados = detalhes;
+      const detalhes = await respostaPokemon.json();
+      pokemonCarregados.push(detalhes);
+    }
 
-  mostrarPokemon(pokemonCarregados);
+    mostrarPokemon(pokemonCarregados);
+  } catch (erro) {
+    console.log(erro);
+    catalogo.textContent =
+      "Erro ao carregar os Pokémon. Verifique sua conexão.";
+  }
 }
-
-carregarPokemon();
 
 function mostrarPokemon(lista) {
   const catalogo = document.getElementById("lista-pokemon");
 
   catalogo.innerHTML = "";
 
-  lista.forEach((pokemon) => {
-    const nome = pokemon.name;
-    const numero = pokemon.id;
-    const imagem = pokemon.sprites.front_default;
-    const tipo = pokemon.types[0].type.name;
+  if (lista.length === 0) {
+    catalogo.textContent = "Nenhum Pokémon encontrado.";
+    return;
+  }
 
+  lista.forEach((pokemon) => {
     const card = document.createElement("div");
 
     card.classList.add("card-pokemon");
 
     card.innerHTML = `
-            <img src="${imagem}" alt="${nome}">
-
-            <h3>${nome.toUpperCase()}</h3>
-
-            <p>#${numero}</p>
-
-            <p>Tipo: ${tipo}</p>
+            <img src="${pokemon.sprites.front_default}" alt="${pokemon.name}">
+            <h3>${pokemon.name.toUpperCase()}</h3>
+            <p>#${pokemon.id}</p>
+            <p>Tipo: ${pokemon.types[0].type.name}</p>
         `;
+
     card.addEventListener("click", () => {
       mostrarDetalhes(pokemon);
     });
+
     catalogo.appendChild(card);
   });
 }
 
-const campoBusca = document.getElementById("busca");
-
-const botaoBusca = document.querySelector(".pesquisa button");
-
 function pesquisarPokemon() {
-  const pesquisa = campoBusca.value.toLowerCase();
+  const pesquisa = document.getElementById("busca").value.trim().toLowerCase();
 
   const resultado = pokemonCarregados.filter((pokemon) => {
     return (
@@ -67,9 +75,11 @@ function pesquisarPokemon() {
   mostrarPokemon(resultado);
 }
 
-botaoBusca.addEventListener("click", pesquisarPokemon);
+document
+  .querySelector(".pesquisa button")
+  .addEventListener("click", pesquisarPokemon);
 
-campoBusca.addEventListener("keydown", (evento) => {
+document.getElementById("busca").addEventListener("keydown", (evento) => {
   if (evento.key === "Enter") {
     pesquisarPokemon();
   }
@@ -79,28 +89,17 @@ function mostrarDetalhes(pokemon) {
   const modal = document.getElementById("modal-pokemon");
   const detalhes = document.getElementById("detalhes-pokemon");
 
-  const nome = pokemon.name.toUpperCase();
-  const imagem = pokemon.sprites.other["official-artwork"].front_default;
-  const numero = pokemon.id;
+  const imagem =
+    pokemon.sprites.other?.["official-artwork"]?.front_default ||
+    pokemon.sprites.front_default;
 
-  const tipos = pokemon.types
-    .map((item) => {
-      return item.type.name;
-    })
-    .join(", ");
-
-  const altura = pokemon.height / 10;
-  const peso = pokemon.weight / 10;
+  const tipos = pokemon.types.map((item) => item.type.name).join(", ");
 
   const habilidades = pokemon.abilities
-    .map((item) => {
-      return item.ability.name;
-    })
+    .map((item) => item.ability.name)
     .join(", ");
 
-  const experiencia = pokemon.base_experience ?? "Não disponível";
-
-  const nomesEstatisticas = {
+  const nomesStats = {
     hp: "HP",
     attack: "Ataque",
     defense: "Defesa",
@@ -109,40 +108,31 @@ function mostrarDetalhes(pokemon) {
     speed: "Velocidade",
   };
 
-  const estatisticas = pokemon.stats
-    .map((item) => {
-      const nomeStat = nomesEstatisticas[item.stat.name];
-      const valor = item.base_stat;
+  let estatisticas = "";
 
-      return `
+  pokemon.stats.forEach((item) => {
+    const nome = nomesStats[item.stat.name];
+    const valor = item.base_stat;
+
+    estatisticas += `
             <div class="estatistica">
-                <span>${nomeStat}: ${valor}</span>
-
+                <span>${nome}: ${valor}</span>
                 <div class="barra">
                     <div class="barra-progresso"
-                    style="width: ${(Math.min(valor, 255) / 255) * 100}%">
-                    </div>
+                    style="width: ${(Math.min(valor, 255) / 255) * 100}%"></div>
                 </div>
             </div>
         `;
-    })
-    .join("");
+  });
 
   detalhes.innerHTML = `
-        <img src="${imagem}" alt="${nome}">
-
-        <h2>${nome}</h2>
-
-        <p>Número: #${numero}</p>
-
+        <img src="${imagem}" alt="${pokemon.name}">
+        <h2>${pokemon.name.toUpperCase()}</h2>
+        <p>Número: #${pokemon.id}</p>
         <p>Tipo: ${tipos}</p>
-
-        <p>Altura: ${altura} m</p>
-
-        <p>Peso: ${peso} kg</p>
-
-        <p>Experiência base: ${experiencia}</p>
-
+        <p>Altura: ${pokemon.height / 10} m</p>
+        <p>Peso: ${pokemon.weight / 10} kg</p>
+        <p>Experiência base: ${pokemon.base_experience ?? "Não disponível"}</p>
         <p>Habilidades: ${habilidades}</p>
 
         <div class="estatisticas">
@@ -156,9 +146,7 @@ function mostrarDetalhes(pokemon) {
 
 const modal = document.getElementById("modal-pokemon");
 
-const fecharModal = document.getElementById("fechar-modal");
-
-fecharModal.addEventListener("click", () => {
+document.getElementById("fechar-modal").addEventListener("click", () => {
   modal.style.display = "none";
 });
 
@@ -167,3 +155,11 @@ modal.addEventListener("click", (evento) => {
     modal.style.display = "none";
   }
 });
+
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") {
+    modal.style.display = "none";
+  }
+});
+
+carregarPokemon();
